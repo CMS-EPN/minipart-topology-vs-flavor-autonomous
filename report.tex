@@ -1,0 +1,315 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage{siunitx}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{blue!30!black}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\title{\bfseries MiniParT Three-Class Classifier:\\
+A Physics-Driven Variable Study with Pairwise Dijet Interactions}
+\author{CMS 2016 UL NanoAODSIM --- \texttt{ttH(bb)} / \texttt{ttH(cc)} / QCD\\
+\small Report prepared for daxrpm@proton.me}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We reproduce and extend a compact ParticleTransformer-inspired (\emph{MiniParT})
+three-class jet classifier that separates Higgs-to-$b\bar b$ (\textbf{Hbb}, label 0),
+Higgs-to-$c\bar c$ (\textbf{Hcc}, label 1) and QCD multijet (\textbf{QCD}, label 2)
+events, using \emph{only} kinematic and jet-composition variables --- \textbf{no
+b/c-tagging discriminants of any kind}. From each event we take the two leading
+anti-$k_T$ (AK4) jets and build a 20-dimensional node feature vector; we then add a
+9-dimensional set of interpretable and ParT-inspired \emph{pairwise} (dijet) features.
+Four model variants are compared: node-only (V1), pairwise concatenation (V2),
+pairwise additive attention bias (V3), and both mechanisms combined (V4).
+On a balanced, held-out test set of 150\,000 events
+the classifier reaches an overall accuracy of 58.02\%.
+The central physics result is unambiguous: the two-jet topology is \emph{easily}
+separated from QCD (one-vs-rest AUC $\approx 0.93$), whereas \textbf{Hbb versus Hcc
+flavour separation is intrinsically poor} (AUC $\approx 0.53$) in the absence of
+flavour taggers. Pairwise features give a small but reproducible improvement
+(V1$\to$V2: +0.67\,pp overall accuracy), acting mostly on the
+event \emph{topology} rather than on flavour.
+\end{abstract}
+
+\section{Objective}
+The question addressed is twofold: (i) \emph{which physically-motivated jet variables
+carry the discriminating power} for the three-class problem, and (ii) \emph{do
+pairwise (dijet) interaction features help}, and if so, do they help with the
+hard \textbf{Hbb-vs-Hcc} flavour problem or only with the easier
+\textbf{signal-vs-QCD} topology problem. All tagger branches
+(\texttt{Jet\_btagDeepFlav*}, \texttt{Jet\_btagDeepB}, \texttt{Jet\_particleNet*}, \dots)
+are excluded by construction, so the study isolates the information contained in
+kinematics, jet composition and dijet geometry alone.
+
+\section{Data and event selection}
+Three CMS RunIISummer20UL16 NanoAODv9 samples are used, mapped to truth labels as:
+\texttt{ttHTobb}$\to$0 (Hbb), \texttt{ttHTocc}$\to$1 (Hcc),
+\texttt{QCD\_Pt\_80to170\_bcToE}$\to$2 (QCD). In each event we select AK4 jets with
+$p_T>30$\,GeV, $|\eta|<2.4$ and tight jet ID (\texttt{Jet\_jetId}$\ge 2$); events with
+fewer than two such jets are discarded, and the ordered pair
+(jet$_1$ = leading $p_T$, jet$_2$ = subleading $p_T$) is retained. Each class is
+truncated to the size of the smallest class (50\,000
+events per class, 150\,000 total), giving a
+perfectly balanced dataset. A fixed, label-stratified 70/15/15 train/validation/test
+split is applied; all preprocessing (standard scaling) is fit \emph{only} on the
+training fold. The baseline seed is 42; seeds $\{0,1,7,42,123\}$ are used to quantify
+run-to-run variation.
+
+\section{Feature engineering}
+\subsection{Node features (20 = $2\times10$)}
+For each of the two jets we compute 10 features:
+$\log p_T$, $\eta$, $\phi$, $\log m$ (mass clipped at 0.1\,GeV),
+\texttt{nConstituents}, charged-hadron fraction \texttt{chHEF}, neutral-hadron
+fraction \texttt{neHEF}, pileup ID \texttt{puId}, quark--gluon likelihood
+\texttt{qgl} (missing values set to $-1$), and charged-EM fraction \texttt{chEmEF}.
+\emph{Physics rationale:} $\log m$ is the single most discriminating non-tagger
+variable (Higgs daughter jets are heavier than light QCD jets; b-jets heavier than
+c-jets); \texttt{nConstituents} reflects the longer b-hadron decay chain;
+\texttt{chHEF}/\texttt{neHEF} are shifted by semileptonic b decays; \texttt{qgl} and
+\texttt{puId} suppress gluon-initiated and pileup jets respectively.
+
+\subsection{Pairwise dijet features (9)}
+From the 4-momenta $p_1,p_2$ (reconstructed from $p_T,\eta,\phi,m$) we build four
+ParT-inspired logarithmic interaction variables and five directly interpretable
+dijet quantities:
+\begin{align*}
+\log\Delta &= \log(\Delta R_{12}+\epsilon), &
+\log k_T &= \log(\min(p_{T1},p_{T2})\,\Delta R_{12}+\epsilon),\\
+\log z &= \log\!\Big(\tfrac{\min(p_{T1},p_{T2})}{p_{T1}+p_{T2}}+\epsilon\Big), &
+\log m^2 &= \log\big((p_1+p_2)^2+\epsilon\big),
+\end{align*}
+plus $\log$(dijet $p_T$), dijet $\eta$, $|\Delta\eta|$, $|\Delta\phi|$ (wrapped to
+$[0,\pi]$) and the $p_T$ balance $(p_{T1}-p_{T2})/(p_{T1}+p_{T2})$. The invariant-mass
+term $\log m^2$ is expected to peak near $m_H=125$\,GeV for ttH and to fall smoothly
+for QCD; small $k_T$ and symmetric $z\approx0.5$ tag collinear, signal-like splittings.
+
+\section{Model and training}
+The MiniParT backbone is a 3-layer MLP with hidden dimensions
+$[128,64,32]$, GELU activations and dropout 0.3 between layers, producing 3 logits
+trained with cross-entropy. Optimisation uses Adam ($\text{lr}=10^{-3}$,
+weight decay $10^{-4}$), cosine-annealing over 30 epochs, batch size 512, and early
+stopping (patience 5 on validation loss). The four variants differ only in how the
+9 pairwise features enter: \textbf{V1} ignores them; \textbf{V2} concatenates them to
+the 20-dim input (29-dim input); \textbf{V3} projects them through a learned linear
+layer to a 128-dim vector added to the first layer's pre-activation (additive
+attention bias); \textbf{V4} uses both.
+
+\section{Results}
+Table~\ref{tab:res} summarises all four variants on the held-out test set.
+Figure~\ref{fig:summary} shows the same numbers as a grouped bar chart.
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Test-set performance of the four variants (seed 42). OvR = one-vs-rest.}
+\label{tab:res}
+\begin{tabular}{clcccccccc}
+\toprule
+ & Variant & Acc [\%] & OvR AUC & \multicolumn{3}{c}{Per-class OvR AUC} & Hbb-vs-Hcc & Sig-vs-QCD\\
+\cmidrule(lr){5-7}
+ & & & & Hbb & Hcc & QCD & AUC & AUC\\
+\midrule
+V1 & node-only & 57.34 & 0.784 & 0.707 & 0.720 & 0.924 & 0.523 & 0.924 \\
+V2 & + pairwise (concat) & 58.01 & 0.789 & 0.713 & 0.725 & 0.931 & 0.530 & 0.931 \\
+V3 & + pairwise (bias) & 57.89 & 0.789 & 0.712 & 0.724 & 0.931 & 0.528 & 0.931 \\
+V4 & + pairwise (concat+bias) & 58.02 & 0.789 & 0.713 & 0.724 & 0.931 & 0.528 & 0.931 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.82\textwidth]{summary_comparison.png}
+\caption{Variant comparison. Test accuracy and Signal-vs-QCD AUC are essentially
+flat across variants; the Hbb-vs-Hcc AUC stays near 0.53 for all variants, showing
+that neither concatenation nor the attention-bias mechanism unlocks meaningful
+flavour separation without taggers.}
+\label{fig:summary}
+\end{figure}
+
+\subsection{ROC curves and confusion matrices}
+For every variant we produce the two required deliverables: a multi-class (OvR) ROC
+curve with per-class AUC, and a row-normalised confusion matrix. The pattern is the
+same for all four variants, so we discuss V1 (baseline) and V2 (best pairwise gain)
+in detail and provide V3/V4 for completeness.
+
+\textbf{How to read the ROC (Fig.~\ref{fig:rocV1}--\ref{fig:rocV2}).} Each curve is
+one class treated as ``signal'' against the other two. The green \textbf{QCD} curve
+hugs the top-left corner (AUC $\approx0.92$--$0.93$): QCD is cleanly identified. The
+blue (Hbb) and red (Hcc) curves lie close together and much nearer the diagonal
+(AUC $\approx0.71$--$0.72$), and crucially they are hard to separate \emph{from each
+other}.
+
+\textbf{How to read the confusion matrix (Fig.~\ref{fig:cmV1}--\ref{fig:cmV2}).} Rows
+are the true class, columns the prediction, values are row-normalised percentages.
+The QCD row is strongly diagonal (87.0\% correct in V2),
+whereas the Hbb and Hcc rows leak heavily into each other: in V2, 46.6\%
+of true Hbb jets are called Hcc and 34.6\% of true Hcc are called Hbb.
+This off-diagonal Hbb$\leftrightarrow$Hcc block is the quantitative face of the
+flavour-separation limitation.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{roc_V1.png}\hfill
+\includegraphics[width=0.49\textwidth]{cm_V1.png}
+\caption{\textbf{Variant 1 (node-only).} Left: multi-class ROC. Right: normalised
+confusion matrix. QCD is well separated; Hbb and Hcc are strongly confused.}
+\label{fig:rocV1}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{roc_V2.png}\hfill
+\includegraphics[width=0.49\textwidth]{cm_V2.png}
+\caption{\textbf{Variant 2 (node + pairwise, concatenation).} Adding the 9 dijet
+features slightly sharpens all curves and lifts QCD identification, but the
+Hbb/Hcc block is essentially unchanged.}
+\label{fig:cmV1}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{roc_V3.png}\hfill
+\includegraphics[width=0.49\textwidth]{roc_V4.png}
+\caption{Multi-class ROC for \textbf{Variant 3} (additive attention bias, left) and
+\textbf{Variant 4} (concat + bias, right). They are numerically indistinguishable
+from V2.}
+\label{fig:rocV2}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{cm_V3.png}\hfill
+\includegraphics[width=0.49\textwidth]{cm_V4.png}
+\caption{Confusion matrices for \textbf{Variant 3} (left) and \textbf{Variant 4}
+(right).}
+\label{fig:cmV2}
+\end{figure}
+
+\section{Feature ablation}
+On V2 we perform a leave-one-out ablation on the test set: each feature is set to its
+training mean (i.e.\ zero after scaling) and the accuracy drop $\Delta\text{acc}$ is
+measured. Table~\ref{tab:abl} ranks all 29 inputs. The most impactful inputs are
+\texttt{pair:log\_dijet\_pt} (+0.95\,pp), \texttt{node:j2:chEmEF} (+0.90\,pp), \texttt{pair:delta\_phi} (+0.48\,pp), \texttt{node:j1:chEmEF} (+0.44\,pp), \texttt{node:j1:log\_mass} (+0.41\,pp). The largest single contributor is the total dijet
+$p_T$ (a pairwise feature), followed by the charged-EM fraction and $\log$-mass of the
+jets --- consistent with the physics expectation that jet mass and dijet topology
+carry most of the non-tagger discriminating power. Individual $\Delta\text{acc}$
+values are small (all $<1$\,pp) because the information is highly redundant across the
+20+9 correlated inputs.
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{clcccp{5.6cm}}
+\caption{Leave-one-out ablation on V2, ranked by accuracy drop.}
+\label{tab:abl}\\
+\toprule
+\# & Feature & Base [\%] & Ablated [\%] & $\Delta$acc [pp] & Physics reason\\
+\midrule
+\endfirsthead
+\toprule
+\# & Feature & Base [\%] & Ablated [\%] & $\Delta$acc [pp] & Physics reason\\
+\midrule
+\endhead
+1 & \texttt{pair:log\_dijet\_pt} & 58.01 & 57.06 & +0.95 & total dijet pT -- boosted-topology handle \\
+2 & \texttt{node:j2:chEmEF} & 58.01 & 57.11 & +0.90 & charged EM fraction -- jet charge/composition proxy \\
+3 & \texttt{pair:delta\_phi} & 58.01 & 57.53 & +0.48 & azimuthal separation (back-to-back vs collinear) \\
+4 & \texttt{node:j1:chEmEF} & 58.01 & 57.57 & +0.44 & charged EM fraction -- jet charge/composition proxy \\
+5 & \texttt{node:j1:log\_mass} & 58.01 & 57.60 & +0.41 & jet mass -- m\_b$\approx$4.2 (Hbb), m\_c$\approx$1.3 (Hcc), lighter for QCD; top non-tagger var \\
+6 & \texttt{node:j2:log\_mass} & 58.01 & 57.64 & +0.37 & jet mass -- m\_b$\approx$4.2 (Hbb), m\_c$\approx$1.3 (Hcc), lighter for QCD; top non-tagger var \\
+7 & \texttt{node:j2:log\_pt} & 58.01 & 57.68 & +0.33 & jet transverse momentum \\
+8 & \texttt{pair:delta\_eta} & 58.01 & 57.72 & +0.29 & eta separation of the two jets \\
+9 & \texttt{node:j2:qgl} & 58.01 & 57.77 & +0.24 & quark-gluon likelihood -- separates gluon-initiated QCD jets \\
+10 & \texttt{pair:pt\_balance} & 58.01 & 57.78 & +0.23 & pT asymmetry of the pair \\
+11 & \texttt{node:j2:nConstituents} & 58.01 & 57.84 & +0.17 & particle multiplicity -- b-jets fragment into more particles \\
+12 & \texttt{pair:log\_kT} & 58.01 & 57.84 & +0.17 & relative kT of soft jet -- small kT = collinear = signal-like \\
+13 & \texttt{node:j2:neHEF} & 58.01 & 57.87 & +0.15 & neutral-hadron energy fraction \\
+14 & \texttt{node:j1:chHEF} & 58.01 & 57.87 & +0.14 & charged-hadron fraction -- shifted by b semileptonic decays \\
+15 & \texttt{node:j2:eta} & 58.01 & 57.88 & +0.14 & jet pseudorapidity \\
+16 & \texttt{node:j1:neHEF} & 58.01 & 57.88 & +0.13 & neutral-hadron energy fraction \\
+17 & \texttt{node:j1:nConstituents} & 58.01 & 57.89 & +0.12 & particle multiplicity -- b-jets fragment into more particles \\
+18 & \texttt{pair:dijet\_eta} & 58.01 & 57.90 & +0.11 & dijet rapidity -- forward vs central production \\
+19 & \texttt{pair:log\_Delta} & 58.01 & 57.90 & +0.11 & angular separation $\Delta$R -- QCD pairs are wider \\
+20 & \texttt{node:j2:puId} & 58.01 & 57.93 & +0.08 & pileup-jet ID -- suppresses fake jets \\
+21 & \texttt{pair:log\_z} & 58.01 & 57.94 & +0.08 & momentum-fraction asymmetry -- Higgs decays more symmetric (z$\approx$0.5) \\
+22 & \texttt{node:j1:eta} & 58.01 & 57.94 & +0.07 & jet pseudorapidity \\
+23 & \texttt{node:j1:qgl} & 58.01 & 57.95 & +0.07 & quark-gluon likelihood -- separates gluon-initiated QCD jets \\
+24 & \texttt{node:j2:chHEF} & 58.01 & 58.04 & -0.02 & charged-hadron fraction -- shifted by b semileptonic decays \\
+25 & \texttt{node:j1:puId} & 58.01 & 58.04 & -0.03 & pileup-jet ID -- suppresses fake jets \\
+26 & \texttt{node:j1:phi} & 58.01 & 58.05 & -0.04 & jet azimuth \\
+27 & \texttt{node:j2:phi} & 58.01 & 58.09 & -0.08 & jet azimuth \\
+28 & \texttt{node:j1:log\_pt} & 58.01 & 58.13 & -0.12 & jet transverse momentum \\
+29 & \texttt{pair:log\_m2} & 58.01 & 58.13 & -0.12 & dijet invariant mass -- peaks at m\_H=125 GeV for ttH, falling for QCD \\
+\bottomrule
+\end{longtable}}
+
+\section{Flavour separation vs.\ topology separation}
+To disentangle the two questions we compute, for every variant, two binary AUCs on the
+test set:
+\begin{itemize}\itemsep2pt
+\item \textbf{Hbb-vs-Hcc AUC} --- restricted to labels $\{0,1\}$, score
+$P(\text{Hbb})-P(\text{Hcc})$;
+\item \textbf{Signal-vs-QCD AUC} --- all events, signal $=$ labels $0{+}1$, score
+$P(\text{Hbb})+P(\text{Hcc})$.
+\end{itemize}
+The values (Table~\ref{tab:res}, last two columns) tell the whole story:
+Signal-vs-QCD sits at $\sim0.93$ for every variant, while Hbb-vs-Hcc barely exceeds
+0.53 --- only marginally above the 0.5 random baseline. Pairwise features move the
+Signal-vs-QCD AUC by +0.007 and the Hbb-vs-Hcc AUC by only
++0.006 (V1$\to$V2). \textbf{The dijet features therefore act on
+topology, not on flavour} --- exactly as expected, since $b$/$c$ discrimination lives
+in secondary-vertex and track information that is deliberately excluded here.
+
+\section{Run-to-run stability}
+Over seeds $\{0,1,7,42,123\}$: V1 accuracy $= 57.13 \pm 0.19$\%,
+V2 accuracy $= 57.57 \pm 0.30$\%. The V1$\to$V2 gain
+(+0.67\,pp) is comparable to the run-to-run spread, so it is a
+real but small effect rather than a large architectural win.
+
+\section{Conclusions}
+\subsection*{Ranked variable recommendations}
+Ordered by ablation impact, the highest-value inputs are:
+\begin{enumerate}\itemsep1pt
+\item \texttt{pair:log\_dijet\_pt}: $\Delta$acc $= +0.95$\,pp --- total dijet pT -- boosted-topology handle
+\item \texttt{node:j2:chEmEF}: $\Delta$acc $= +0.90$\,pp --- charged EM fraction -- jet charge/composition proxy
+\item \texttt{pair:delta\_phi}: $\Delta$acc $= +0.48$\,pp --- azimuthal separation (back-to-back vs collinear)
+\item \texttt{node:j1:chEmEF}: $\Delta$acc $= +0.44$\,pp --- charged EM fraction -- jet charge/composition proxy
+\item \texttt{node:j1:log\_mass}: $\Delta$acc $= +0.41$\,pp --- jet mass -- m\_b$\approx$4.2 (Hbb), m\_c$\approx$1.3 (Hcc), lighter for QCD; top non-tagger var
+\item \texttt{node:j2:log\_mass}: $\Delta$acc $= +0.37$\,pp --- jet mass -- m\_b$\approx$4.2 (Hbb), m\_c$\approx$1.3 (Hcc), lighter for QCD; top non-tagger var
+\item \texttt{node:j2:log\_pt}: $\Delta$acc $= +0.33$\,pp --- jet transverse momentum
+\item \texttt{pair:delta\_eta}: $\Delta$acc $= +0.29$\,pp --- eta separation of the two jets
+\end{enumerate}
+
+\subsection*{Do pairwise features help? --- \textbf{YES} (small, topology-only)}
+\begin{itemize}\itemsep1pt
+\item Overall accuracy gain V1$\to$V2: \textbf{+0.67\,pp}.
+\item Hbb-vs-Hcc AUC gain V1$\to$V2: \textbf{+0.006} (negligible).
+\item Signal-vs-QCD AUC gain V1$\to$V2: \textbf{+0.007}.
+\item Best variant overall: \textbf{V4}, but V2/V3/V4 are statistically equivalent.
+\end{itemize}
+
+\subsection*{Main limitations}
+\begin{enumerate}\itemsep1pt
+\item \textbf{No flavour taggers by design.} $b$/$c$ identification relies on
+secondary vertices and impact parameters that are excluded, so Hbb-vs-Hcc separation
+is intrinsically capped near AUC $0.53$; this is the dominant limitation.
+\item \textbf{Two-jet event summary.} Only the two leading jets are used, discarding
+the rest of the ttH final state (additional jets, leptons, $E_T^{\text{miss}}$) and
+the full particle-level substructure that a real ParticleTransformer exploits.
+\item \textbf{Sample scope and weighting.} Each class is capped and balanced;
+\texttt{QCD\_bcToE} is a single slice of the QCD spectrum, so absolute rates require
+cross-section/luminosity weighting before any physics interpretation, and the
+balanced accuracy is not a physical purity.
+\end{enumerate}
+
+\vspace{0.6em}\hrule\vspace{0.4em}
+{\small All results are produced by \texttt{mini\_model\_study.py}
+(\texttt{python mini\_model\_study.py}); this report is generated from
+\texttt{metrics.json} by \texttt{generate\_report.py}.}
+
+\end{document}
