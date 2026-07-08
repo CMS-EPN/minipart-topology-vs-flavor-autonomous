@@ -1,0 +1,352 @@
+{
+  "counts": {
+    "ttHTobb (Hbb)": 50000,
+    "ttHTocc (Hcc)": 50000,
+    "QCD (bcToE)": 50000
+  },
+  "n_min": 50000,
+  "results": {
+    "1": {
+      "acc": 0.5734222222222223,
+      "hbb_hcc": 0.5234848000000001,
+      "sig_qcd": 0.9238999733333333,
+      "ovr": 0.7837192207407409,
+      "per_auc": {
+        "Hbb": 0.7073284933333334,
+        "Hcc": 0.7199292000000002,
+        "QCD": 0.923899968888889
+      }
+    },
+    "2": {
+      "acc": 0.5801333333333333,
+      "hbb_hcc": 0.5296754755555556,
+      "sig_qcd": 0.9308817377777777,
+      "ovr": 0.7894794814814814,
+      "per_auc": {
+        "Hbb": 0.7130277066666666,
+        "Hcc": 0.7245289955555555,
+        "QCD": 0.9308817422222222
+      }
+    },
+    "3": {
+      "acc": 0.5789333333333333,
+      "hbb_hcc": 0.5276948711111111,
+      "sig_qcd": 0.9309032266666667,
+      "ovr": 0.7891421007407408,
+      "per_auc": {
+        "Hbb": 0.712358,
+        "Hcc": 0.7241650711111111,
+        "QCD": 0.9309032311111112
+      }
+    },
+    "4": {
+      "acc": 0.5801777777777778,
+      "hbb_hcc": 0.5282055111111111,
+      "sig_qcd": 0.9307921333333332,
+      "ovr": 0.7893753437037038,
+      "per_auc": {
+        "Hbb": 0.7128878133333333,
+        "Hcc": 0.7244460844444445,
+        "QCD": 0.9307921333333334
+      }
+    }
+  },
+  "cms": {
+    "1": [
+      [
+        29.07,
+        52.04,
+        18.89
+      ],
+      [
+        26.61,
+        55.4,
+        17.99
+      ],
+      [
+        4.27,
+        8.17,
+        87.56
+      ]
+    ],
+    "2": [
+      [
+        36.99,
+        46.56,
+        16.45
+      ],
+      [
+        34.59,
+        50.0,
+        15.41
+      ],
+      [
+        5.87,
+        7.08,
+        87.05
+      ]
+    ],
+    "3": [
+      [
+        30.09,
+        53.47,
+        16.44
+      ],
+      [
+        27.99,
+        56.44,
+        15.57
+      ],
+      [
+        5.61,
+        7.24,
+        87.15
+      ]
+    ],
+    "4": [
+      [
+        34.19,
+        49.31,
+        16.51
+      ],
+      [
+        31.77,
+        52.76,
+        15.47
+      ],
+      [
+        5.97,
+        6.92,
+        87.11
+      ]
+    ]
+  },
+  "ablation": [
+    {
+      "feature": "pair:log_dijet_pt",
+      "baseline": 58.01333333333333,
+      "ablated": 57.062222222222225,
+      "delta": 0.9511111111111026,
+      "reason": "total dijet pT \u2014 boosted-topology handle"
+    },
+    {
+      "feature": "node:j2:chEmEF",
+      "baseline": 58.01333333333333,
+      "ablated": 57.111111111111114,
+      "delta": 0.9022222222222154,
+      "reason": "charged EM fraction \u2014 jet charge/composition proxy"
+    },
+    {
+      "feature": "pair:delta_phi",
+      "baseline": 58.01333333333333,
+      "ablated": 57.53333333333334,
+      "delta": 0.47999999999999154,
+      "reason": "azimuthal separation (back-to-back vs collinear)"
+    },
+    {
+      "feature": "node:j1:chEmEF",
+      "baseline": 58.01333333333333,
+      "ablated": 57.57333333333333,
+      "delta": 0.43999999999999595,
+      "reason": "charged EM fraction \u2014 jet charge/composition proxy"
+    },
+    {
+      "feature": "node:j1:log_mass",
+      "baseline": 58.01333333333333,
+      "ablated": 57.60444444444445,
+      "delta": 0.40888888888888086,
+      "reason": "jet mass \u2014 m_b\u22484.2 (Hbb), m_c\u22481.3 (Hcc), lighter for QCD; top non-tagger var"
+    },
+    {
+      "feature": "node:j2:log_mass",
+      "baseline": 58.01333333333333,
+      "ablated": 57.644444444444446,
+      "delta": 0.36888888888888527,
+      "reason": "jet mass \u2014 m_b\u22484.2 (Hbb), m_c\u22481.3 (Hcc), lighter for QCD; top non-tagger var"
+    },
+    {
+      "feature": "node:j2:log_pt",
+      "baseline": 58.01333333333333,
+      "ablated": 57.68444444444445,
+      "delta": 0.32888888888887857,
+      "reason": "jet transverse momentum"
+    },
+    {
+      "feature": "pair:delta_eta",
+      "baseline": 58.01333333333333,
+      "ablated": 57.720000000000006,
+      "delta": 0.29333333333332323,
+      "reason": "eta separation of the two jets"
+    },
+    {
+      "feature": "node:j2:qgl",
+      "baseline": 58.01333333333333,
+      "ablated": 57.77333333333333,
+      "delta": 0.23999999999999577,
+      "reason": "quark-gluon likelihood \u2014 separates gluon-initiated QCD jets"
+    },
+    {
+      "feature": "pair:pt_balance",
+      "baseline": 58.01333333333333,
+      "ablated": 57.782222222222224,
+      "delta": 0.23111111111110416,
+      "reason": "pT asymmetry of the pair"
+    },
+    {
+      "feature": "node:j2:nConstituents",
+      "baseline": 58.01333333333333,
+      "ablated": 57.84,
+      "delta": 0.17333333333332535,
+      "reason": "particle multiplicity \u2014 b-jets fragment into more particles"
+    },
+    {
+      "feature": "pair:log_kT",
+      "baseline": 58.01333333333333,
+      "ablated": 57.84444444444444,
+      "delta": 0.1688888888888851,
+      "reason": "relative kT of soft jet \u2014 small kT = collinear = signal-like"
+    },
+    {
+      "feature": "node:j2:neHEF",
+      "baseline": 58.01333333333333,
+      "ablated": 57.86666666666667,
+      "delta": 0.14666666666666162,
+      "reason": "neutral-hadron energy fraction"
+    },
+    {
+      "feature": "node:j1:chHEF",
+      "baseline": 58.01333333333333,
+      "ablated": 57.871111111111105,
+      "delta": 0.14222222222222136,
+      "reason": "charged-hadron fraction \u2014 shifted by b semileptonic decays"
+    },
+    {
+      "feature": "node:j2:eta",
+      "baseline": 58.01333333333333,
+      "ablated": 57.87555555555556,
+      "delta": 0.13777777777777,
+      "reason": "jet pseudorapidity"
+    },
+    {
+      "feature": "node:j1:neHEF",
+      "baseline": 58.01333333333333,
+      "ablated": 57.88444444444445,
+      "delta": 0.1288888888888784,
+      "reason": "neutral-hadron energy fraction"
+    },
+    {
+      "feature": "node:j1:nConstituents",
+      "baseline": 58.01333333333333,
+      "ablated": 57.88888888888889,
+      "delta": 0.12444444444443814,
+      "reason": "particle multiplicity \u2014 b-jets fragment into more particles"
+    },
+    {
+      "feature": "pair:dijet_eta",
+      "baseline": 58.01333333333333,
+      "ablated": 57.90222222222222,
+      "delta": 0.11111111111110628,
+      "reason": "dijet rapidity \u2014 forward vs central production"
+    },
+    {
+      "feature": "pair:log_Delta",
+      "baseline": 58.01333333333333,
+      "ablated": 57.90222222222222,
+      "delta": 0.11111111111110628,
+      "reason": "angular separation \u0394R \u2014 QCD pairs are wider"
+    },
+    {
+      "feature": "node:j2:puId",
+      "baseline": 58.01333333333333,
+      "ablated": 57.928888888888885,
+      "delta": 0.08444444444444255,
+      "reason": "pileup-jet ID \u2014 suppresses fake jets"
+    },
+    {
+      "feature": "pair:log_z",
+      "baseline": 58.01333333333333,
+      "ablated": 57.937777777777775,
+      "delta": 0.07555555555555094,
+      "reason": "momentum-fraction asymmetry \u2014 Higgs decays more symmetric (z\u22480.5)"
+    },
+    {
+      "feature": "node:j1:eta",
+      "baseline": 58.01333333333333,
+      "ablated": 57.94222222222222,
+      "delta": 0.07111111111111068,
+      "reason": "jet pseudorapidity"
+    },
+    {
+      "feature": "node:j1:qgl",
+      "baseline": 58.01333333333333,
+      "ablated": 57.946666666666665,
+      "delta": 0.06666666666665932,
+      "reason": "quark-gluon likelihood \u2014 separates gluon-initiated QCD jets"
+    },
+    {
+      "feature": "node:j2:chHEF",
+      "baseline": 58.01333333333333,
+      "ablated": 58.035555555555554,
+      "delta": -0.022222222222223476,
+      "reason": "charged-hadron fraction \u2014 shifted by b semileptonic decays"
+    },
+    {
+      "feature": "node:j1:puId",
+      "baseline": 58.01333333333333,
+      "ablated": 58.040000000000006,
+      "delta": -0.026666666666674832,
+      "reason": "pileup-jet ID \u2014 suppresses fake jets"
+    },
+    {
+      "feature": "node:j1:phi",
+      "baseline": 58.01333333333333,
+      "ablated": 58.053333333333335,
+      "delta": -0.0400000000000067,
+      "reason": "jet azimuth"
+    },
+    {
+      "feature": "node:j2:phi",
+      "baseline": 58.01333333333333,
+      "ablated": 58.093333333333334,
+      "delta": -0.08000000000000229,
+      "reason": "jet azimuth"
+    },
+    {
+      "feature": "node:j1:log_pt",
+      "baseline": 58.01333333333333,
+      "ablated": 58.12888888888889,
+      "delta": -0.11555555555555763,
+      "reason": "jet transverse momentum"
+    },
+    {
+      "feature": "pair:log_m2",
+      "baseline": 58.01333333333333,
+      "ablated": 58.12888888888889,
+      "delta": -0.11555555555555763,
+      "reason": "dijet invariant mass \u2014 peaks at m_H=125 GeV for ttH, falling for QCD"
+    }
+  ],
+  "seed_acc": {
+    "1": [
+      56.87,
+      57.24,
+      56.93,
+      57.34,
+      57.28
+    ],
+    "2": [
+      57.14,
+      57.44,
+      57.46,
+      58.01,
+      57.81
+    ]
+  },
+  "seeds": [
+    0,
+    1,
+    7,
+    42,
+    123
+  ]
+}
