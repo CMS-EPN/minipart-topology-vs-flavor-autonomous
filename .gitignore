@@ -1,0 +1,19 @@
+# Data (multi-GB NanoAODSIM ROOT files, not versioned)
+data/
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Cached feature tensors (regenerable from data/)
+features_cache.npz
+
+# Run logs
+*.log
+
+# LaTeX intermediates
+*.aux
+*.out
+*.toc
+report.log
